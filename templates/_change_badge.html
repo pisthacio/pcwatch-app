@@ -1,0 +1,1 @@
+{% if pct is None %}<span class="badge flat">&mdash;</span>{% elif pct < 0 %}<span class="badge down">&#9660; {{ pct|floatformat:1|cut:"-" }}%</span>{% elif pct > 0 %}<span class="badge up">&#9650; {{ pct|floatformat:1 }}%</span>{% else %}<span class="badge flat">0.0%</span>{% endif %}

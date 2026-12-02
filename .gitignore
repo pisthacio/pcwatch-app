@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+staticfiles/
+.env
+.venv/
+venv/
+*.log
+media/
+db.sqlite3-journal
+db_backup*.sqlite3
+.vscode/

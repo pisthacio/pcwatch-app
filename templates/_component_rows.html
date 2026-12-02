@@ -1,0 +1,22 @@
+{% load humanize %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Component</th><th class="num">Lowest price</th><th class="num">Sellers</th><th class="num" title="Compared with 24 hours ago, or with the first recorded price for newer parts">Change</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in components %}
+        <tr>
+          <td><div class="row-title">{{ c }}</div><div class="row-sub">{{ c.brand.name }} &middot; {{ c.category.name }}</div></td>
+          <td class="num">{% if c.lowest %}<strong>&#8377;{{ c.lowest|intcomma }}</strong>{% else %}&mdash;{% endif %}</td>
+          <td class="num">{{ c.seller_count }}</td>
+          <td class="num">{% include "_change_badge.html" with pct=c.change %}</td>
+          <td class="num"><a class="btn btn-sm no-arrow" href="{% url 'component' c.pk %}">View</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted" style="padding:30px;text-align:center">No components match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted" style="font-size:.85rem;margin-top:10px">Change: vs 24h ago, or since first check for new parts.</p>

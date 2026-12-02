@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <p class="eyebrow">Free account</p>
+    <h1>Sign up</h1>
+    <p class="muted" style="margin:8px 0 24px">Track prices and get alerts when they drop.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "_form_fields.html" %}
+      <button class="btn btn-block" type="submit">Create account</button>
+    </form>
+    <p class="alt-link">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

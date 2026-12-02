@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}PC Component Price Tracker{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Live price tracking</p>
+    <h1>Buy parts<br>at the <span class="red">right price.</span></h1>
+    <p class="lead">Compare PC component prices across trusted sellers, watch how they move, and get an alert the moment a part hits your target.</p>
+    <form class="search" action="{% url 'search' %}" method="get" role="search">
+      <input type="text" name="q" placeholder="Search a component, e.g. RTX 4060, Ryzen 5..." aria-label="Search components"
+             autocomplete="off" data-search-url="{% url 'api_search' %}">
+      <button type="submit">Search</button>
+      <ul class="suggest" hidden></ul>
+    </form>
+    <div class="hero-stats">
+      <div><strong>{{ stats.categories }}</strong><span>Categories</span></div>
+      <div><strong>{{ stats.sellers }}</strong><span>Trusted sellers</span></div>
+      <div><strong>{{ stats.components }}</strong><span>Components</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Browse</p><h2>Shop by category</h2></div>
+    </div>
+    <div class="grid grid-cats">
+      {% for c in categories %}
+        <a class="cat-card" href="{% url 'category' c.slug %}">
+          <div class="icon">{{ c.short_code }}</div>
+          <h3>{{ c.name }}</h3>
+          <p>{{ c.description }}</p>
+          <span class="count">{{ c.product_count }} product{{ c.product_count|pluralize }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Last 24 hours</p><h2>Latest price drops</h2></div></div>
+    {% if drops %}
+      <div class="grid grid-3">
+        {% for d in drops %}
+          <a class="product-card" href="{% url 'component' d.component.pk %}">
+            <div class="thumb">{{ d.component.category.short_code }}</div>
+            <div class="product-body">
+              <span class="meta">{{ d.component.category.name }}</span>
+              <h3>{{ d.component }}</h3>
+              <span class="muted">Lowest at {{ d.listing.seller.name }}</span>
+              <div class="price-row"><span class="price">&#8377;{{ d.listing.current_price|intcomma }}</span><span class="badge down">&#9660; {{ d.pct|floatformat:1 }}%</span></div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No price drops in the last 24 hours. Check back after the next update.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 style="margin-bottom:34px">Three steps to a better deal</h2>
+    <div class="grid grid-3">
+      <div class="step"><div class="num">01</div><h3>Pick a part</h3><p>Choose a category and see every seller's price side by side.</p></div>
+      <div class="step"><div class="num">02</div><h3>Set your target</h3><p>Log in and tell us the price you want to pay.</p></div>
+      <div class="step"><div class="num">03</div><h3>Get alerted</h3><p>We check prices regularly and notify you when it drops.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Sources</p>
+    <h2 style="margin-bottom:26px">Prices from trusted sellers</h2>
+    <div class="sellers">
+      {% for s in seller_names %}<span class="seller-chip">{{ s.name }}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if not user.is_authenticated %}
+<section class="cta">
+  <div class="wrap">
+    <div><h2>Never miss a price drop</h2><p>Create a free account and start tracking.</p></div>
+    <a class="btn" href="{% url 'signup' %}">Create account</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

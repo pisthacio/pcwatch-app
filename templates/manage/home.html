@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Manage{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="{% url 'home' %}">Home</a> / Manage</p>
+    <h1>Manage</h1>
+    <p class="muted" style="margin-top:10px">Admin role only.</p>
+  </div>
+</section>
+<div class="wrap" style="padding:34px 20px 70px">
+  <div class="stat-row">
+    {% for label, value in counts.items %}
+      <div class="stat"><strong>{{ value }}</strong><span>{{ label }}</span></div>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-3">
+    <a class="cat-card" href="{% url 'component_list' %}"><div class="icon">C</div><h3>Components</h3><p>Add, edit or remove parts.</p></a>
+    <a class="cat-card" href="{% url 'seller_list' %}"><div class="icon">S</div><h3>Sellers</h3><p>Manage stores and how their prices are fetched.</p></a>
+    <a class="cat-card" href="{% url 'listing_list' %}"><div class="icon">L</div><h3>Listings</h3><p>Which seller sells which part, and at what price.</p></a>
+  </div>
+
+  <div class="track-box" style="margin-top:30px">
+    <h3 style="margin-bottom:6px">Update prices now</h3>
+    <p class="muted" style="margin-bottom:14px;font-size:.92rem">
+      Runs the same job as <code>python manage.py update_prices</code>.
+      {% if last_updated %}Last update: {{ last_updated|timesince }} ago.{% endif %}
+    </p>
+    <form method="post" action="{% url 'manage_update_prices' %}" class="row">
+      {% csrf_token %}
+      <label class="check" style="flex:1"><input type="checkbox" name="only_tracked" value="1"> Only tracked and featured parts</label>
+      <button class="btn no-arrow" type="submit">Update prices</button>
+    </form>
+  </div>
+  <p class="help" style="margin-top:18px">Categories and brands are managed in the <a href="/django-admin/" style="border-bottom:1px solid var(--red)">Django admin</a> (superuser only).</p>
+</div>
+{% endblock %}

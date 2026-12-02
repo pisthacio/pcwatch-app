@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="{% url 'home' %}">Home</a> / Search</p>
+    <h1>Search</h1>
+    <form class="search" action="{% url 'search' %}" method="get" style="margin-top:18px">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search a component..." aria-label="Search components">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</section>
+<div class="wrap" style="padding:40px 20px 70px">
+  {% if query %}
+    <p class="muted" style="margin-bottom:16px">{{ components|length }} result{{ components|length|pluralize }} for &ldquo;{{ query }}&rdquo;</p>
+    {% include "_component_rows.html" %}
+  {% else %}
+    <p class="muted">Type a brand or model to search.</p>
+  {% endif %}
+</div>
+{% endblock %}

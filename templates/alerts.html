@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Alerts{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="{% url 'home' %}">Home</a> / My Alerts</p>
+    <h1>My alerts</h1>
+    <p class="muted" style="margin-top:10px">Signed in as <strong style="color:#fff">{{ user.username }}</strong></p>
+  </div>
+</section>
+
+<div class="wrap" style="padding-top:34px">
+  <div class="stat-row">
+    <div class="stat"><strong>{{ stats.tracked }}</strong><span>Tracked parts</span></div>
+    <div class="stat"><strong>{{ stats.active }}</strong><span>Active alerts</span></div>
+    <div class="stat"><strong>{{ stats.triggered }}</strong><span>Triggered</span></div>
+    <div class="stat"><strong>{{ stats.unread }}</strong><span>Unread</span></div>
+  </div>
+
+  <div class="dash-grid">
+    <section class="panel">
+      <div class="panel-head"><h3>Tracked components</h3><a class="btn btn-sm no-arrow" href="{% url 'home' %}">+ Add</a></div>
+      <div class="table-wrap" style="border:0">
+        <table>
+          <thead><tr><th>Component</th><th class="num">Lowest now</th><th class="num">Target</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for a in alerts %}
+              <tr>
+                <td><a class="row-title" href="{% url 'component' a.component.pk %}">{{ a.component }}</a></td>
+                <td class="num">{% if a.lowest %}&#8377;{{ a.lowest|intcomma }}{% else %}&mdash;{% endif %}</td>
+                <td class="num">&#8377;{{ a.target_price|intcomma }}</td>
+                <td><span class="status {{ a.status|lower }}">{{ a.get_status_display }}</span></td>
+                <td class="num"><button class="link-btn" data-delete-url="{% url 'api_alert_delete' a.pk %}" data-remove="tr">Remove</button></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="muted" style="padding:30px;text-align:center">You are not tracking anything yet. Open a component and set a target price.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" style="align-self:start">
+      <div class="panel-head">
+        <h3>Notifications</h3>
+        {% if stats.unread %}
+          <form method="post" action="{% url 'notifications_read' %}" class="inline-form">
+            {% csrf_token %}<button class="link-btn" type="submit">Mark all read</button>
+          </form>
+        {% endif %}
+      </div>
+      {% for n in notifications %}
+        <div class="notif{% if n.is_read %} read{% endif %}"><span class="dot"></span><div><strong>{{ n.message }}</strong><small>{{ n.created_at|timesince }} ago</small></div></div>
+      {% empty %}
+        <p class="muted" style="padding:18px">No notifications yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

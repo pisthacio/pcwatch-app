@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-card" style="text-align:center">
+    <p class="eyebrow">Error 403</p>
+    <h1>Access denied</h1>
+    <p class="muted" style="margin:12px 0 24px">Your account does not have permission to view this page.</p>
+    <a class="btn" href="{% url 'home' %}">Go home</a>
+  </div>
+</div>
+{% endblock %}

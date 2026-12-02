@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'manage_home' %}">Manage</a> / {{ title }}</p>
+    <div class="section-head" style="margin:0">
+      <h1>{{ title }}</h1>
+      <a class="btn" href="{% url add_url %}">Add new</a>
+    </div>
+  </div>
+</section>
+<div class="wrap" style="padding:34px 20px 70px">
+  {% if searchable %}
+  <form method="get" class="search" style="margin-bottom:24px">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search {{ title|lower }}..." aria-label="Search {{ title|lower }}"
+           autocomplete="off"{% if suggest_kind %} data-search-url="{% url 'manage_suggest' suggest_kind %}"{% endif %}>
+    <button type="submit">Search</button>
+    <ul class="suggest" hidden></ul>
+  </form>
+    {% if q %}
+      <p class="muted" style="margin:-8px 0 18px">
+        {{ paginator.count|default:0 }} result{{ paginator.count|pluralize }} for "{{ q }}"
+        &middot; <a href="?">Clear search</a>
+      </p>
+    {% endif %}
+  {% endif %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+      <tbody>
+        {% for obj, cells in rows %}
+          <tr>
+            {% for cell in cells %}<td>{{ cell }}</td>{% endfor %}
+            <td class="num" style="white-space:nowrap">
+              <a class="btn btn-sm btn-outline no-arrow" href="{% url edit_url obj.pk %}">Edit</a>
+              <a class="btn btn-sm no-arrow" href="{% url delete_url obj.pk %}">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ headers|length|add:1 }}" class="muted" style="padding:30px;text-align:center">
+            {% if q %}No matches for "{{ q }}".{% else %}Nothing here yet.{% endif %}
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}
+    <p class="muted" style="margin-top:16px">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">&larr; Previous</a>{% endif %}
+      Page {{ page_obj.number }} of {{ paginator.num_pages }}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Next &rarr;</a>{% endif %}
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

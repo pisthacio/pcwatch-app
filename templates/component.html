@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ component }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <p class="crumbs" style="margin-top:34px">
+    <a href="{% url 'home' %}">Home</a> / <a href="{% url 'category' component.category.slug %}">{{ component.category.name }}</a> / {{ component.model_name }}
+  </p>
+
+  <div class="detail">
+    <div>
+      {% if component.image %}
+        <img class="thumb" src="{{ component.image.url }}" alt="{{ component.model_name }}">
+      {% else %}
+        <div class="thumb">{{ component.category.short_code }}</div>
+      {% endif %}
+      <div class="specs">
+        <div><span>Brand</span><strong>{{ component.brand.name }}</strong></div>
+        <div><span>Category</span><strong>{{ component.category.name }}</strong></div>
+        {% for label, value in component.spec_pairs %}
+          <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <p class="eyebrow">{{ component.category.name }}</p>
+      <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">{{ component }}</h1>
+      {% if best %}
+        <p class="muted" style="margin:14px 0 6px">Lowest price right now</p>
+        <div class="best-price">&#8377;{{ best.current_price|intcomma }}</div>
+        <p style="margin-top:8px">{% include "_change_badge.html" with pct=change %} <span class="muted" style="margin-left:8px">at {{ best.seller.name }}</span></p>
+      {% else %}
+        <p class="muted" style="margin-top:14px">Currently out of stock at every seller.</p>
+      {% endif %}
+
+      <div class="track-box">
+        <h3 style="margin-bottom:6px">Track this price</h3>
+        {% if user.is_authenticated %}
+          <p class="muted" style="margin-bottom:14px;font-size:.92rem">We'll notify you when the price drops to your target or lower.</p>
+          <form class="row" data-track-form data-url="{% url 'api_alert_create' %}" data-component="{{ component.pk }}" novalidate>
+            <input type="number" name="target_price" min="1" step="1" required placeholder="Target price (&#8377;)"
+                   aria-label="Target price" value="{{ user_alert.target_price|default:'' }}">
+            <button class="btn no-arrow" type="submit">{% if user_alert %}Update{% else %}Track{% endif %}</button>
+          </form>
+          <p class="help track-feedback" aria-live="polite">
+            {% if user_alert %}You are tracking this at &#8377;{{ user_alert.target_price|intcomma }} ({{ user_alert.get_status_display }}).{% endif %}
+          </p>
+        {% else %}
+          <p class="muted" style="margin-bottom:14px;font-size:.92rem">Log in to get an alert when this part hits your target price.</p>
+          <a class="btn btn-sm" href="{% url 'login' %}?next={{ request.path }}">Log in to track</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="section-head" style="margin-bottom:12px">
+      <h3>Price history (30 days)</h3>
+      {% if last_updated %}<span class="updated">Updated {{ last_updated|timesince }} ago</span>{% endif %}
+    </div>
+    {% if chart %}
+      <svg viewBox="0 0 600 200" role="img" aria-label="Lowest price per day over the last {{ chart.days }} days">
+        <defs>
+          <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8202a" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#e8202a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g stroke="#2b2b2b" stroke-width="1">
+          <line x1="0" y1="30" x2="600" y2="30"/><line x1="0" y1="80" x2="600" y2="80"/>
+          <line x1="0" y1="130" x2="600" y2="130"/><line x1="0" y1="180" x2="600" y2="180"/>
+        </g>
+        <polygon fill="url(#fill)" points="{{ chart.area }}"/>
+        <polyline fill="none" stroke="#e8202a" stroke-width="3" stroke-linejoin="round" points="{{ chart.line }}"/>
+        <circle cx="{{ chart.last_x }}" cy="{{ chart.last_y }}" r="5" fill="#fff"/>
+      </svg>
+      <div class="chart-meta">
+        <div><span>High</span><strong>&#8377;{{ chart.high|intcomma }}</strong></div>
+        <div><span>Low</span><strong>&#8377;{{ chart.low|intcomma }}</strong></div>
+        <div><span>Average</span><strong>&#8377;{{ chart.average|intcomma }}</strong></div>
+      </div>
+    {% else %}
+      <p class="muted">Not enough price history yet to draw a chart.</p>
+    {% endif %}
+  </div>
+
+  <h2 style="margin-bottom:18px;font-size:2rem">Compare sellers</h2>
+  <div class="table-wrap" style="margin-bottom:70px">
+    <table>
+      <thead><tr><th>Seller</th><th class="num">Price</th><th>Stock</th><th>Last checked</th><th></th></tr></thead>
+      <tbody>
+        {% for l in listings %}
+          <tr{% if l == best %} class="best-row"{% endif %}>
+            <td><div class="row-title">{{ l.seller.name }}</div></td>
+            <td class="num"><strong>&#8377;{{ l.current_price|intcomma }}</strong>{% if l == best %} <span class="badge best">Lowest</span>{% endif %}</td>
+            <td>{% if l.in_stock %}In stock{% else %}<span class="muted">Out of stock</span>{% endif %}</td>
+            <td class="muted">{% if l.last_checked %}{{ l.last_checked|timesince }} ago{% else %}&mdash;{% endif %}</td>
+            <td class="num">{% if l.url %}<a class="btn btn-sm{% if l != best %} btn-outline{% endif %} no-arrow" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">Visit store</a>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted" style="padding:30px;text-align:center">No sellers list this component yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

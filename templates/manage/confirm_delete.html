@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <p class="eyebrow">Confirm</p>
+    <h1 style="font-size:2.2rem">Delete {{ object }}?</h1>
+    {% if warning %}<p class="message error" style="margin-top:16px">{{ warning }}</p>{% endif %}
+    <form method="post" style="margin-top:22px">
+      {% csrf_token %}
+      <button class="btn no-arrow" type="submit">Yes, delete</button>
+      <a class="btn btn-outline no-arrow" href="{{ cancel_url }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

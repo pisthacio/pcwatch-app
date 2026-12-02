@@ -1,0 +1,30 @@
+{% if form.non_field_errors %}
+  <div class="message error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
+{% endif %}
+{% for field in form %}
+  {% if field.name == "image" %}
+    <div class="field image-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% if form.instance.image %}
+        <div class="image-current">
+          <img src="{{ form.instance.image.url }}" alt="Current image">
+          <label class="image-remove">
+            <input type="checkbox" name="{{ field.html_name }}-clear"> Remove this image
+          </label>
+        </div>
+      {% endif %}
+      <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" accept="image/*">
+      <span class="help">
+        {% if form.instance.image %}Choose a file to replace the current image, or tick "Remove" to delete it.{% else %}Optional. JPG or PNG.{% endif %}
+      </span>
+      {% for e in field.errors %}<span class="error">{{ e }}</span>{% endfor %}
+    </div>
+  {% else %}
+    <div class="field{% if field.field.widget.input_type == 'checkbox' %} field-check{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+      {% for e in field.errors %}<span class="error">{{ e }}</span>{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}

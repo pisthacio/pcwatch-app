@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="{% url 'home' %}">Home</a> / Components / {{ category.name }}</p>
+    <h1>{{ category.name }}</h1>
+    <p class="muted" style="margin-top:10px">Lowest prices across all trusted sellers.</p>
+  </div>
+</section>
+
+<div class="wrap layout">
+  <aside class="filters">
+    <form id="filters" method="get">
+      <h4>Brand</h4>
+      {% for b in brands %}
+        <label class="check"><input type="checkbox" name="brand" value="{{ b.pk }}"{% if b.pk in selected_brands %} checked{% endif %}> {{ b.name }}</label>
+      {% endfor %}
+
+      <h4>Price (&#8377;)</h4>
+      <div class="range-row">
+        <input type="number" name="min" value="{{ min_price }}" min="0" placeholder="Min" aria-label="Minimum price">
+        <input type="number" name="max" value="{{ max_price }}" min="0" placeholder="Max" aria-label="Maximum price">
+      </div>
+
+      <h4>Seller</h4>
+      {% for s in sellers %}
+        <label class="check"><input type="checkbox" name="seller" value="{{ s.pk }}"{% if s.pk in selected_sellers %} checked{% endif %}> {{ s.name }}</label>
+      {% endfor %}
+
+      <button class="btn btn-block btn-sm" type="submit" style="margin-top:22px">Apply filters</button>
+      <a href="{% url 'category' category.slug %}" class="link-btn" style="display:block;text-align:center;margin-top:10px">Clear filters</a>
+    </form>
+  </aside>
+
+  <section>
+    <div class="toolbar">
+      <span class="updated">{% if last_updated %}Prices last updated {{ last_updated|timesince }} ago{% else %}No prices yet{% endif %}</span>
+      <select name="sort" form="filters" data-autosubmit aria-label="Sort by" style="width:auto">
+        <option value="price_asc"{% if sort == "price_asc" %} selected{% endif %}>Sort: Price low to high</option>
+        <option value="price_desc"{% if sort == "price_desc" %} selected{% endif %}>Sort: Price high to low</option>
+        <option value="drop"{% if sort == "drop" %} selected{% endif %}>Sort: Biggest drop</option>
+        <option value="name"{% if sort == "name" %} selected{% endif %}>Sort: Name</option>
+      </select>
+    </div>
+    {% include "_component_rows.html" %}
+  </section>
+</div>
+{% endblock %}
