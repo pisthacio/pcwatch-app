@@ -104,4 +104,3 @@ db.sqlite3          the SQLite database used by the app
 5. Change the demo passwords (`python manage.py changepassword admin`).
 6. Add a scheduled task: `python manage.py update_prices`.
 
-# pc-watch
